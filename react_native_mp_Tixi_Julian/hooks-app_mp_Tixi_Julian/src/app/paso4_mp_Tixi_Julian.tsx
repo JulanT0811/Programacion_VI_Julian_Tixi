@@ -1,13 +1,24 @@
 // app/paso4.tsx — Sistema de Soporte Técnico
 // Alumno: Julián Oswaldo Tixi Páez
+import { useEffect, useState } from 'react'
 import { useColorScheme, useWindowDimensions } from 'react-native'
 import { StyleSheet, Text, View } from 'react-native'
 
 // ─── Paso 4 — Hooks nativos: Dimensiones y Tema en Soporte Técnico ────
 
 export default function Paso4() {
-  const { width, height, scale } = useWindowDimensions()
-  const esquema = useColorScheme() // 'light' | 'dark' | null
+  const [montado, setMontado] = useState(false)
+  const dimensiones = useWindowDimensions()
+  const esquemaNativo = useColorScheme()
+
+  useEffect(() => {
+    setMontado(true)
+  }, [])
+
+  const width = montado ? dimensiones.width : 500
+  const height = montado ? dimensiones.height : 800
+  const scale = montado ? dimensiones.scale : 1
+  const esquema = montado ? esquemaNativo : 'dark'
 
   // Paleta dinámica según el modo claro/oscuro del dispositivo
   const colores = {

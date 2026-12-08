@@ -1,54 +1,56 @@
-fun main(){
+data class Portal(val nombre: String, val energia: Int)
+
+fun main() {
     var presupuestoTotal = 0.0
     println("Presupuesto de Expedicion")
-    for (viaje in 1..6){
-        val costoOriginal = viaje * 25
+    for (viaje in 1..6) {
+        val costoOriginal = viaje * 25.0
         var descuento = 0.0
-        if (costoOriginal >= 100){
+        if (costoOriginal >= 100.0) {
             descuento = costoOriginal * 0.20
         }
         val costoFinal = costoOriginal - descuento
         println("Viaje $viaje")
         println("Costo Original $costoOriginal")
-        println("Viaje $viaje")
-        println("Viaje $viaje")
+        println("Descuento $descuento")
+        println("Costo Final $costoFinal")
         presupuestoTotal += costoFinal
     }
-    println("Presupuesto total de la expedicion %if creditos".format(presupuestoTotal))
-}
+    println("Presupuesto total de la expedicion %.1f creditos".format(presupuestoTotal))
 
-val portales = arrayOf (
-    portal("Tierra",30),
-    portal("Marte",65),
-    portal("Saturno",95),
-    portal("Jupiter",130),
-    portal("Neptuno",45),
-    portal("Julian",89),
-    portal("Tixi",75),
-)
+    val portales = arrayOf(
+        Portal("Tierra", 30),
+        Portal("Marte", 65),
+        Portal("Saturno", 95),
+        Portal("Jupiter", 130),
+        Portal("Neptuno", 45),
+        Portal("Julian", 89),
+        Portal("Tixi", 75)
+    )
 
-val costoViaje=50;
-for (portal in portales){
-    println("Portal: ${portal.nombre}")
-    println("Energía: ${portal.energia}")
-    when{
-        portal.energia < 50 -> {
-            println("Estado: INACTIVO")
-            println("No se puede realizar el viaje")
+    val costoViaje = 50
+    for (portal in portales) {
+        println("Portal: ${portal.nombre}")
+        println("Energia: ${portal.energia}")
+        when {
+            portal.energia < 50 -> {
+                println("Estado: INACTIVO")
+                println("No se puede realizar el viaje")
+            }
+            portal.energia < 80 -> {
+                println("Estado: OPERATIVO")
+            }
+            portal.energia < 120 -> {
+                println("Estado: ESTABLE")
+            }
+            else -> {
+                println("Estado: ALTA CAPACIDAD")
+            }
         }
-        portal.energia < 80 -> {
-            println("Estado: OPERATIVO")
-        }
-        portal.energia < 120 -> {
-            println("Estado: ESTABLE")
-        }
-        else -> {
-            println("Estado: ALTA CAPACIDAD")
+        if (portal.energia >= costoViaje) {
+            val restante = portal.energia - costoViaje
+            println("Viaje autorizado")
+            println("Energia restante $restante")
         }
     }
-}
-if (portal.energia >= costoViaje) {
-    val restante=portal.energia-costoViaje
-    println("Viaje autorizado")
-    println("Energia restante $restante")
 }
