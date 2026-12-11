@@ -22,5 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "techdash"
+rootProject.name = "TechDash"
 include(":app")
+ 
