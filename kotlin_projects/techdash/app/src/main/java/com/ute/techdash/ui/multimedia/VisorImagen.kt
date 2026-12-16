@@ -4,6 +4,8 @@ package com.ute.techdash.ui.multimedia
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ImageNotSupported
@@ -37,6 +39,16 @@ fun VisorImagen(
                 modifier = Modifier.size(48.dp)
             )
         }
+        return
+    }
+
+    // Coil solo carga imágenes — si el Uri es un video se usa ExoPlayer
+    val tipo = LocalContext.current.contentResolver.getType(uri)
+    if (tipo?.startsWith("video/") == true) {
+        VisorVideo(
+            uri      = uri,
+            modifier = modifier.fillMaxWidth().aspectRatio(16f / 9f)
+        )
         return
     }
 

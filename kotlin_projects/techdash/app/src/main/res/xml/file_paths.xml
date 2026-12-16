@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <cache-path name="imagenes_cache" path="images/" />
-    <cache-path name="videos_cache"   path="videos/" />
+    <cache-path name="images" path="images/" />
 </paths>

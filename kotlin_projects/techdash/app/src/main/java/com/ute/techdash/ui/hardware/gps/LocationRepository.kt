@@ -1,6 +1,5 @@
 package com.ute.techdash.ui.hardware.gps
 
-
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location

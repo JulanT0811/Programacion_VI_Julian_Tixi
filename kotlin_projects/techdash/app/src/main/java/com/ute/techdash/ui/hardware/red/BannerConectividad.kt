@@ -1,6 +1,5 @@
 package com.ute.techdash.ui.hardware.red
 
-
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -8,6 +7,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 
 @Composable
 fun BannerConectividad(
@@ -76,7 +75,7 @@ fun BannerConectividad(
     LaunchedEffect(estadoRed) {
         if (ultimoEstado == EstadoRed.SIN_CONEXION && estadoRed != EstadoRed.SIN_CONEXION) {
             mostrarConectado = true
-            delay(2000)
+            kotlinx.coroutines.delay(2000)
             mostrarConectado = false
         }
         ultimoEstado = estadoRed

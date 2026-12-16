@@ -1,6 +1,5 @@
 package com.ute.techdash.ui.hardware.gps
 
-
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
