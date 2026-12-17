@@ -1,7 +1,9 @@
 // di/RepositoryModule.kt
 package com.Tixi.shopapp.di
 
+import com.Tixi.shopapp.data.repository.AuthRepositoryImpl
 import com.Tixi.shopapp.data.repository.CategoryRepositoryImpl
+import com.Tixi.shopapp.domain.repository.AuthRepository
 import com.Tixi.shopapp.domain.repository.CategoryRepository
 import dagger.Binds
 import dagger.Module
@@ -12,6 +14,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+
+    @Binds @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 
     @Binds @Singleton
     abstract fun bindCategoryRepository(
