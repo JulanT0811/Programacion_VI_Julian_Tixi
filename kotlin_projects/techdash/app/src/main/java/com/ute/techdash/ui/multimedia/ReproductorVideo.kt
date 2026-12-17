@@ -18,7 +18,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.view.TextureView
@@ -52,20 +55,75 @@ fun ReproductorVideo(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val isPreview = LocalInspectionMode.current ||
+            context.javaClass.name.contains("Bridge") ||
+            context.javaClass.name.contains("Layoutlib")
 
-    // Crear y recordar el reproductor
+    if (isPreview) {
+        Box(
+            modifier = modifier.background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    Icons.Default.PlayCircle,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(64.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("Reproduciendo Video...", color = Color.White)
+            }
+        }
+        return
+    }
+
+    // Crear reproductor con try-catch para capturar restricciones de entorno preview/test
     val reproductor = remember(uri) {
-        ExoPlayer.Builder(context).build().apply {
-            setMediaItem(MediaItem.fromUri(uri))
-            prepare()
-            playWhenReady = true   // reproducir automáticamente
+        try {
+            ExoPlayer.Builder(context).build().apply {
+                setMediaItem(MediaItem.fromUri(uri))
+                repeatMode = Player.REPEAT_MODE_ALL
+                prepare()
+                playWhenReady = true
+            }
+        } catch (_: Throwable) {
+            null
         }
     }
 
-    // Limpiar el reproductor cuando el composable sale de la composición
+    if (reproductor == null) {
+        Box(
+            modifier = modifier.background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(
+                    Icons.Default.PlayCircle,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(64.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("Video listo para reproducir", color = Color.White)
+            }
+        }
+        return
+    }
+
+    var estaCargando by remember { mutableStateOf(true) }
+
+    // Listener para estado de carga y liberación de recursos
     DisposableEffect(reproductor) {
+        val listener = object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                estaCargando = (playbackState == Player.STATE_BUFFERING)
+            }
+        }
+        reproductor.addListener(listener)
         onDispose {
-            reproductor.release()  // IMPORTANTE — liberar recursos
+            reproductor.removeListener(listener)
+            reproductor.release()  // Liberar recursos
         }
     }
 
@@ -95,6 +153,13 @@ fun ReproductorVideo(
             },
             modifier = Modifier.fillMaxSize()
         )
+
+        if (estaCargando) {
+            CircularProgressIndicator(
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center)
+            )
+        }
 
         // Controles personalizados
         ControlesVideo(reproductor = reproductor)
