@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Keystore y claves — NUNCA subir al repositorio (p22)
+*.jks
+*.keystore
+google-services.json

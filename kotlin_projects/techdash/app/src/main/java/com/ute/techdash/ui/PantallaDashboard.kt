@@ -1,6 +1,5 @@
 package com.ute.techdash.ui
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,11 +13,17 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -51,8 +56,13 @@ fun PantallaDashboard(navController: NavController) {
         Destino("gps",      "GPS",      "Coordenadas en vivo",   Icons.Default.LocationOn),
         Destino("sensores", "Sensores", "Acelerómetro y luz",    Icons.Default.Sensors),
         Destino("hardware", "Hardware", "Dashboard unificado",   Icons.Default.Dashboard),
-        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings)
-        // ← Checkpoint 2 añade "tareas" aquí
+        Destino("ajustes",  "Ajustes",  "Tema, nombre y fuente", Icons.Default.Settings),
+        Destino("tareas", "Tareas", "Lista de tareas con Room", Icons.Default.CheckBox),
+        Destino("notificaciones", "Notificaciones", "Locales, progreso y botones", Icons.Default.Notifications), // ← p20
+        Destino("config_fcm", "Push FCM", "Token y topics", Icons.Default.Send),                                  // ← p20
+        Destino("streaming", "Videos y audio", "Streaming de video y playlist", Icons.Default.PlayCircle),       // ← p21
+        Destino("galeria", "Galería", "Elegir y ver fotos o videos", Icons.Default.VideoLibrary),                   // ← p17
+        Destino("acerca", "Acerca de", "Versión y tecnologías", Icons.Default.Info)                               // ← p22
     )
 
     Scaffold(
@@ -95,7 +105,7 @@ fun PantallaDashboard(navController: NavController) {
                 textAlign = TextAlign.Center
             )
             Text(
-                "Páginas 18 y 19",
+                "Páginas 18 a 22",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

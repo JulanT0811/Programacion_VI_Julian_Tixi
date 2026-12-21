@@ -10,3 +10,21 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# ── Reglas de la página 22 ─────────────────────────────────────────
+
+# Mantener clases de Retrofit y Gson para que no se rompan en release
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.** { *; }
+-keep class retrofit2.** { *; }
+
+# Mantener el servicio FCM
+-keep class com.google.firebase.** { *; }
+
+# Room — mantener entidades y DAOs
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class *
+-keep @androidx.room.Dao class *
+
+# Evitar que R8 elimine los callbacks de coroutines
+-keepclassmembers class kotlinx.coroutines.** { *; }

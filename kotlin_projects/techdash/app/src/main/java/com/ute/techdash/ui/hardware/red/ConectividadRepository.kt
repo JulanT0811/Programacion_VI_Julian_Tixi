@@ -1,6 +1,5 @@
 package com.ute.techdash.ui.hardware.red
 
-
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network

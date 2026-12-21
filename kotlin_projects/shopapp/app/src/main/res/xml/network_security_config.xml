@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Texto plano permitido SOLO para el backend local de desarrollo. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- El emulador de Android ve el localhost de tu máquina como 10.0.2.2 -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- Para un dispositivo físico en la misma red Wi-Fi, agrega tu IP LAN:
+        <domain includeSubdomains="false">192.168.1.100</domain>
+        -->
+    </domain-config>
+    <!-- Todo lo demás sigue exigiendo HTTPS, también en el APK de release. -->
+</network-security-config>
