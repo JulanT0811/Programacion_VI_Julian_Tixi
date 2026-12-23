@@ -23,6 +23,9 @@ import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
 import com.Tixi.shopapp.presentation.ui.uipublic.catalog.CatalogScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.home.HomeScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.product.ProductDetailScreen
+import com.Tixi.shopapp.presentation.ui.client.orders.OrderDetailScreen
+import com.Tixi.shopapp.presentation.ui.client.orders.OrdersScreen
+import com.Tixi.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.Tixi.shopapp.presentation.viewmodel.AuthViewModel
 import com.Tixi.shopapp.presentation.viewmodel.CartViewModel
 import com.Tixi.shopapp.theme.Surface
@@ -157,40 +160,47 @@ fun NavGraph(
             // ── PEDIDOS ────────────────────────────
             composable(Screen.Orders.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Home.route)
+                        }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mis pedidos — M6",
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
+                    OrdersScreen(
+                        onOrderClick = { id -> navController.navigate(Screen.OrderDetail().createRoute(id)) },
                     )
                 }
+            }
+
+            // ── DETALLE PEDIDO ─────────────────────
+            composable(
+                route = Screen.OrderDetail().route,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+                OrderDetailScreen(
+                    orderId = id,
+                    onBack = { navController.popBackStack() },
+                )
             }
 
             // ── PERFIL ─────────────────────────────
             composable(Screen.Profile.route) {
                 if (!isAuthenticated) {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(Screen.Home.route)
+                        }
                     }
                 } else {
-                    ScreenWithLogout(
-                        title = "Mi perfil — M6",
+                    ProfileScreen(
+                        authViewModel = authViewModel,
                         onLogout = {
-                            authViewModel.logout()
                             navController.navigate(Screen.Login.route) {
                                 popUpTo(0) { inclusive = true }
                             }
-                        }
-                    ) {
-                        LoadingScreen("Mi perfil — M6")
-                    }
+                        },
+                    )
                 }
             }
 
