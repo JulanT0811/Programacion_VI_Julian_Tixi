@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.Tixi.shopapp.presentation.components.LoadingScreen
 import com.Tixi.shopapp.presentation.ui.admin.AdminScaffold
 import com.Tixi.shopapp.presentation.ui.admin.dashboard.DashboardScreen
+import com.Tixi.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.Tixi.shopapp.presentation.ui.auth.LoginScreen
 import com.Tixi.shopapp.presentation.ui.auth.RegisterScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
@@ -242,9 +243,33 @@ fun NavGraph(
                 }
             }
 
-            // Placeholders para M8-M11 — misma estructura con AdminScaffold
+            // ── ADMIN: CATEGORÍAS ───────────────────
+            composable(Screen.AdminCategories.route) {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+                AdminScaffold(
+                    currentRoute = Screen.AdminCategories.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Categorías",
+                    onNavClick = { route -> navController.navigate(route) { launchSingleTop = true } },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        CategoriesAdminScreen()
+                    }
+                }
+            }
+
+            // Placeholders para M9-M11 — misma estructura con AdminScaffold
             listOf(
-                Screen.AdminCategories.route to "Categorías",
                 Screen.AdminProducts.route to "Productos",
                 Screen.AdminOrders.route to "Pedidos",
                 Screen.AdminUsers.route to "Usuarios",
