@@ -2,6 +2,7 @@
 package com.Tixi.shopapp.presentation.navigation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,8 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.Tixi.shopapp.presentation.components.LoadingScreen
+import com.Tixi.shopapp.presentation.ui.admin.AdminScaffold
+import com.Tixi.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.Tixi.shopapp.presentation.ui.auth.LoginScreen
 import com.Tixi.shopapp.presentation.ui.auth.RegisterScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
@@ -29,6 +32,7 @@ import com.Tixi.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.Tixi.shopapp.presentation.viewmodel.AuthViewModel
 import com.Tixi.shopapp.presentation.viewmodel.CartViewModel
 import com.Tixi.shopapp.theme.Surface
+import com.Tixi.shopapp.theme.TextSecondary
 
 @Composable
 fun NavGraph(
@@ -207,19 +211,73 @@ fun NavGraph(
             // ── ADMIN ──────────────────────────────
             composable(Screen.AdminDashboard.route) {
                 if (!isStaff) {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(0)
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
                     }
-                } else {
-                    ScreenWithLogout(
-                        title = "Admin Dashboard — M7",
+                    return@composable
+                }
+                AdminScaffold(
+                    currentRoute = Screen.AdminDashboard.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Dashboard",
+                    onNavClick = { route ->
+                        navController.navigate(route) {
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onStoreClick = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.AdminDashboard.route) { inclusive = false }
+                        }
+                    },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        DashboardScreen(onNavigate = { route -> navController.navigate(route) })
+                    }
+                }
+            }
+
+            // Placeholders para M8-M11 — misma estructura con AdminScaffold
+            listOf(
+                Screen.AdminCategories.route to "Categorías",
+                Screen.AdminProducts.route to "Productos",
+                Screen.AdminOrders.route to "Pedidos",
+                Screen.AdminUsers.route to "Usuarios",
+            ).forEach { (route, title) ->
+                composable(route) {
+                    if (!isStaff) {
+                        LaunchedEffect(Unit) {
+                            navController.navigate(Screen.Home.route) { popUpTo(0) }
+                        }
+                        return@composable
+                    }
+                    AdminScaffold(
+                        currentRoute = route,
+                        user = authViewModel.currentUser.collectAsState().value,
+                        title = title,
+                        onNavClick = { r ->
+                            navController.navigate(r) { launchSingleTop = true }
+                        },
+                        onStoreClick = { navController.navigate(Screen.Home.route) },
                         onLogout = {
                             authViewModel.logout()
-                            navController.navigate(Screen.Login.route) {
-                                popUpTo(0) { inclusive = true }
-                            }
+                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                        },
+                    ) { padding ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(padding),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("$title — próximo módulo", color = TextSecondary)
                         }
-                    )
+                    }
                 }
             }
         }
