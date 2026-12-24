@@ -1,5 +1,4 @@
-// data/repository/CategoryRepositoryImpl.kt
-package com.Tixi.shopapp.data.repository
+﻿package com.Tixi.shopapp.data.repository
 
 import com.Tixi.shopapp.data.remote.api.CategoryApi
 import com.Tixi.shopapp.data.remote.dto.toDomain
@@ -47,5 +46,20 @@ class CategoryRepositoryImpl @Inject constructor(
     override suspend fun deleteCategory(id: Int): Result<Unit> = runCatching {
         val response = api.deleteCategory(id)
         if (!response.isSuccessful) throw parseApiError(response.code(), response.errorBody())
+    }
+
+    override suspend fun getStats(): Result<Map<String, Any>> = runCatching {
+        val response = api.getStats()
+        if (response.isSuccessful) {
+            val s = response.body()!!
+            buildMap<String, Any> {
+                put("total", s.total)
+                put("active", s.active)
+                put("inactive", s.inactive)
+                s.detail?.let { put("detail", it) }
+            }
+        } else {
+            throw parseApiError(response.code(), response.errorBody())
+        }
     }
 }

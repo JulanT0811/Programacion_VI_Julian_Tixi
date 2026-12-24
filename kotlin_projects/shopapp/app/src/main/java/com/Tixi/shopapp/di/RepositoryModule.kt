@@ -5,10 +5,12 @@ import com.Tixi.shopapp.data.repository.AuthRepositoryImpl
 import com.Tixi.shopapp.data.repository.CategoryRepositoryImpl
 import com.Tixi.shopapp.data.repository.OrderRepositoryImpl
 import com.Tixi.shopapp.data.repository.ProductRepositoryImpl
+import com.Tixi.shopapp.data.repository.UserRepositoryImpl
 import com.Tixi.shopapp.domain.repository.AuthRepository
 import com.Tixi.shopapp.domain.repository.CategoryRepository
 import com.Tixi.shopapp.domain.repository.OrderRepository
 import com.Tixi.shopapp.domain.repository.ProductRepository
+import com.Tixi.shopapp.domain.repository.UserRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -33,5 +35,6 @@ abstract class RepositoryModule {
     @Binds @Singleton
     abstract fun bindOrderRepository(impl: OrderRepositoryImpl): OrderRepository
 
-    // Los demás repositorios se añaden en los módulos siguientes
+    @Binds @Singleton
+    abstract fun bindUserRepository(impl: UserRepositoryImpl): UserRepository
 }
