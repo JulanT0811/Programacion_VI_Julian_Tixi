@@ -21,6 +21,7 @@ import com.Tixi.shopapp.presentation.components.LoadingScreen
 import com.Tixi.shopapp.presentation.ui.admin.AdminScaffold
 import com.Tixi.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.Tixi.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
+import com.Tixi.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.Tixi.shopapp.presentation.ui.auth.LoginScreen
 import com.Tixi.shopapp.presentation.ui.auth.RegisterScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
@@ -268,9 +269,33 @@ fun NavGraph(
                 }
             }
 
-            // Placeholders para M9-M11 — misma estructura con AdminScaffold
+            // ── ADMIN: PRODUCTOS ────────────────────
+            composable(Screen.AdminProducts.route) {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+                AdminScaffold(
+                    currentRoute = Screen.AdminProducts.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Productos",
+                    onNavClick = { route -> navController.navigate(route) { launchSingleTop = true } },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        ProductsAdminScreen()
+                    }
+                }
+            }
+
+            // Placeholders para M10-M11 — misma estructura con AdminScaffold
             listOf(
-                Screen.AdminProducts.route to "Productos",
                 Screen.AdminOrders.route to "Pedidos",
                 Screen.AdminUsers.route to "Usuarios",
             ).forEach { (route, title) ->
