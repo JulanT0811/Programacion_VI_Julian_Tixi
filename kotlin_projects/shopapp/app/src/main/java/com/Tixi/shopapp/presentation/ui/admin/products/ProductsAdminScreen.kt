@@ -230,13 +230,18 @@ fun ProductsAdminScreen(
         }
     }
 
+    // Refresca el objetivo de edición cuando recarga la lista tras subir una imagen
+    val currentEditTarget = editTarget?.let { target ->
+        state.products.firstOrNull { it.id == target.id } ?: target
+    }
+
     if (showForm) {
         ProductFormSheet(
-            initial = editTarget,
+            initial = currentEditTarget,
             categories = categories,
             formState = formState,
             onSave = { payload ->
-                if (editTarget != null) viewModel.updateProduct(editTarget!!.id, payload)
+                if (currentEditTarget != null) viewModel.updateProduct(currentEditTarget.id, payload)
                 else viewModel.createProduct(payload)
             },
             onDismiss = {
@@ -244,6 +249,7 @@ fun ProductsAdminScreen(
                 editTarget = null
                 viewModel.resetFormState()
             },
+            onImageUpdated = viewModel::load,
         )
     }
 
