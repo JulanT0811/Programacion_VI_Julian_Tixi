@@ -22,6 +22,8 @@ import com.Tixi.shopapp.presentation.ui.admin.AdminScaffold
 import com.Tixi.shopapp.presentation.ui.admin.dashboard.DashboardScreen
 import com.Tixi.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.Tixi.shopapp.presentation.ui.admin.products.ProductsAdminScreen
+import com.Tixi.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
+import com.Tixi.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
 import com.Tixi.shopapp.presentation.ui.auth.LoginScreen
 import com.Tixi.shopapp.presentation.ui.auth.RegisterScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
@@ -33,6 +35,7 @@ import com.Tixi.shopapp.presentation.ui.client.orders.OrdersScreen
 import com.Tixi.shopapp.presentation.ui.client.profile.ProfileScreen
 import com.Tixi.shopapp.presentation.viewmodel.AuthViewModel
 import com.Tixi.shopapp.presentation.viewmodel.CartViewModel
+import com.Tixi.shopapp.presentation.viewmodel.OrdersAdminViewModel
 import com.Tixi.shopapp.theme.Surface
 import com.Tixi.shopapp.theme.TextSecondary
 
@@ -294,39 +297,118 @@ fun NavGraph(
                 }
             }
 
-            // Placeholders para M10-M11 â€” misma estructura con AdminScaffold
-            listOf(
-                Screen.AdminOrders.route to "Pedidos",
-                Screen.AdminUsers.route to "Usuarios",
-            ).forEach { (route, title) ->
-                composable(route) {
-                    if (!isStaff) {
-                        LaunchedEffect(Unit) {
-                            navController.navigate(Screen.Home.route) { popUpTo(0) }
-                        }
-                        return@composable
+            // -- ADMIN: PEDIDOS ----------------------
+            composable(Screen.AdminOrders.route) {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
                     }
-                    AdminScaffold(
-                        currentRoute = route,
-                        user = authViewModel.currentUser.collectAsState().value,
-                        title = title,
-                        onNavClick = { r ->
-                            navController.navigate(r) { launchSingleTop = true }
-                        },
-                        onStoreClick = { navController.navigate(Screen.Home.route) },
-                        onLogout = {
-                            authViewModel.logout()
-                            navController.navigate(Screen.Login.route) { popUpTo(0) { inclusive = true } }
-                        },
-                    ) { padding ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(padding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text("$title â€” prÃ³ximo mÃ³dulo", color = TextSecondary)
+                    return@composable
+                }
+
+                val ordersAdminVm: OrdersAdminViewModel = hiltViewModel()
+
+                AdminScaffold(
+                    currentRoute = Screen.AdminOrders.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Pedidos",
+                    onNavClick = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
                         }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        OrdersAdminScreen(
+                            onOrderDetail = { id ->
+                                navController.navigate("admin/orders/$id")
+                            },
+                            viewModel = ordersAdminVm,
+                        )
+                    }
+                }
+            }
+
+            composable(
+                route = "admin/orders/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+
+                val parentEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(Screen.AdminOrders.route)
+                }
+                val ordersAdminVm: OrdersAdminViewModel = hiltViewModel(parentEntry)
+
+                AdminScaffold(
+                    currentRoute = Screen.AdminOrders.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Detalle pedido #$id",
+                    onNavClick = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(modifier = Modifier.padding(padding)) {
+                        OrderAdminDetailScreen(
+                            orderId = id,
+                            onBack = { navController.popBackStack() },
+                            onStatusChange = { ordId, newStatus ->
+                                ordersAdminVm.changeStatus(ordId, newStatus)
+                            },
+                        )
+                    }
+                }
+            }
+
+            // -- ADMIN: USUARIOS (placeholder M11) ---
+            composable(Screen.AdminUsers.route) {
+                if (!isStaff) {
+                    LaunchedEffect(Unit) {
+                        navController.navigate(Screen.Home.route) { popUpTo(0) }
+                    }
+                    return@composable
+                }
+                AdminScaffold(
+                    currentRoute = Screen.AdminUsers.route,
+                    user = authViewModel.currentUser.collectAsState().value,
+                    title = "Usuarios",
+                    onNavClick = { r ->
+                        navController.navigate(r) { launchSingleTop = true }
+                    },
+                    onStoreClick = { navController.navigate(Screen.Home.route) },
+                    onLogout = {
+                        authViewModel.logout()
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                ) { padding ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("Usuarios — próximo módulo", color = TextSecondary)
                     }
                 }
             }
