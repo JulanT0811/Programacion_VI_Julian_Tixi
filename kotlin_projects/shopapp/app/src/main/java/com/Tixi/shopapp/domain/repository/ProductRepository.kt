@@ -1,6 +1,7 @@
 // domain/repository/ProductRepository.kt
 package com.Tixi.shopapp.domain.repository
 
+import android.net.Uri
 import com.Tixi.shopapp.domain.model.Product
 import com.Tixi.shopapp.domain.model.ProductFilters
 import com.Tixi.shopapp.domain.model.ProductPayload
@@ -13,4 +14,7 @@ interface ProductRepository {
     suspend fun deleteProduct(id: Int): Result<Unit>
     suspend fun restock(id: Int, quantity: Int): Result<Int>
     suspend fun getStats(): Result<Map<String, Any>>
+
+    /** Sube una imagen para el producto indicado. Devuelve la URL absoluta resultante. */
+    suspend fun uploadProductImage(id: Int, uri: Uri): Result<String>
 }

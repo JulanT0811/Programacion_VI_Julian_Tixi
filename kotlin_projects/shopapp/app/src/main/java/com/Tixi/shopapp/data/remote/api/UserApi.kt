@@ -2,6 +2,7 @@
 package com.Tixi.shopapp.data.remote.api
 
 import com.Tixi.shopapp.data.remote.dto.*
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -32,8 +33,19 @@ interface UserApi {
     @POST("users/{id}/toggle-active/")
     suspend fun toggleActive(@Path("id") id: Int): Response<ToggleActiveResponseDto>
 
+    /** Obtiene el perfil del usuario autenticado. Backend: GET /api/users/profile/ */
     @GET("users/profile/")
     suspend fun getProfile(): Response<UserDto>
+
+    /**
+     * Sube o reemplaza el avatar del usuario autenticado.
+     * Backend: PATCH /api/users/profile/ multipart/form-data campo "avatar"
+     */
+    @Multipart
+    @PATCH("users/profile/")
+    suspend fun uploadAvatar(
+        @Part avatar: MultipartBody.Part,
+    ): Response<UserDto>
 
     @GET("users/stats/")
     suspend fun getStats(): Response<UserStatsDto>

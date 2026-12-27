@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -62,6 +63,7 @@ fun ProductFormSheet(
     formState: ProductFormState,
     onSave: (ProductPayload) -> Unit,
     onDismiss: () -> Unit,
+    onImageUpdated: () -> Unit = {},
 ) {
     val isEdit = initial != null
 
@@ -106,6 +108,20 @@ fun ProductFormSheet(
                 fontWeight = FontWeight.Bold,
                 color = TextPrimary,
             )
+
+            // ── Imagen del producto (solo al editar) ─────────────────────
+            initial?.let { product ->
+                ProductImageSection(
+                    productId = product.id,
+                    currentImageUrl = product.imageUrl,
+                    isStaff = true,
+                    onImageUpdated = onImageUpdated,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp),
+                )
+                Spacer(Modifier.height(4.dp))
+            }
 
             if (formState is ProductFormState.Error) {
                 Surface(
@@ -259,9 +275,7 @@ fun ProductFormSheet(
                         .weight(1f)
                         .height(52.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = TextSecondary),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(Border),
-                    ),
+                    border = ButtonDefaults.outlinedButtonBorder.copy(brush = SolidColor(Border)),
                     shape = MaterialTheme.shapes.medium,
                 ) { Text("Cancelar") }
 

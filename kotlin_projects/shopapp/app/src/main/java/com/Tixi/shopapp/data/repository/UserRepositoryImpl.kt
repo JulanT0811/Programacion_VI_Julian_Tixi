@@ -1,18 +1,23 @@
 package com.Tixi.shopapp.data.repository
 
+import android.content.Context
+import android.net.Uri
 import com.Tixi.shopapp.data.remote.api.UserApi
 import com.Tixi.shopapp.data.remote.dto.toDomain
 import com.Tixi.shopapp.data.remote.dto.toRequest
 import com.Tixi.shopapp.data.remote.parseApiError
+import com.Tixi.shopapp.data.remote.resolveMediaUrl
 import com.Tixi.shopapp.domain.model.User
 import com.Tixi.shopapp.domain.model.UserPayload
 import com.Tixi.shopapp.domain.repository.UserRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class UserRepositoryImpl @Inject constructor(
     private val api: UserApi,
+    @ApplicationContext private val context: Context,
 ) : UserRepository {
 
     override suspend fun getUsers(
@@ -72,5 +77,20 @@ class UserRepositoryImpl @Inject constructor(
         } else {
             throw parseApiError(response.code(), response.errorBody())
         }
+    }
+
+    override suspend fun getProfile(): Result<User> = runCatching {
+        val response = api.getProfile()
+        if (response.isSuccessful) response.body()!!.toDomain()
+        else throw parseApiError(response.code(), response.errorBody())
+    }
+
+    override suspend fun uploadAvatar(uri: Uri): Result<String> = runCatching {
+        val part = uri.toMultipart(context, fieldName = "avatar")
+        val response = api.uploadAvatar(part)
+        if (response.isSuccessful) {
+            resolveMediaUrl(response.body()?.avatarUrl)
+                ?: error("El servidor no devolvió una URL de avatar")
+        } else throw parseApiError(response.code(), response.errorBody())
     }
 }
