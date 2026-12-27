@@ -24,6 +24,7 @@ import com.Tixi.shopapp.presentation.ui.admin.categories.CategoriesAdminScreen
 import com.Tixi.shopapp.presentation.ui.admin.products.ProductsAdminScreen
 import com.Tixi.shopapp.presentation.ui.admin.orders.OrderAdminDetailScreen
 import com.Tixi.shopapp.presentation.ui.admin.orders.OrdersAdminScreen
+import com.Tixi.shopapp.presentation.ui.admin.users.UsersAdminScreen
 import com.Tixi.shopapp.presentation.ui.auth.LoginScreen
 import com.Tixi.shopapp.presentation.ui.auth.RegisterScreen
 import com.Tixi.shopapp.presentation.ui.uipublic.cart.CartBottomSheet
@@ -391,8 +392,8 @@ fun NavGraph(
                     currentRoute = Screen.AdminUsers.route,
                     user = authViewModel.currentUser.collectAsState().value,
                     title = "Usuarios",
-                    onNavClick = { r ->
-                        navController.navigate(r) { launchSingleTop = true }
+                    onNavClick = { route ->
+                        navController.navigate(route) { launchSingleTop = true }
                     },
                     onStoreClick = { navController.navigate(Screen.Home.route) },
                     onLogout = {
@@ -402,13 +403,8 @@ fun NavGraph(
                         }
                     },
                 ) { padding ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(padding),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("Usuarios — próximo módulo", color = TextSecondary)
+                    Box(modifier = Modifier.padding(padding)) {
+                        UsersAdminScreen()
                     }
                 }
             }
